@@ -1,1 +1,0 @@
-from .minesweeper.minesweeper import *
