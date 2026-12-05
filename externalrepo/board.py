@@ -278,6 +278,37 @@ class Board:
             print('\U0001F6A9', end = '') # 🚩
         else:
             print(self.grid[i][j], end = ' ') # number
+
+    '''
+    function get_value, ascribe a value for z3solver
+    '''
+    def get_value(self, x, y):
+        """Number of mines touching (x, y): the clue shown on a revealed cell."""
+        count = 0
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                if dx == 0 and dy == 0:
+                    continue
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < self.n and 0 <= ny < self.n and self.mines[nx][ny] == 'mine':
+                    count += 1
+        return count
+
+    def is_masked(self, x, y):
+        """True if the cell is still hidden (flags don't count as known)."""
+        return self.grid[x][y] in ('covered', 'flagged')
+
+    def get_neighbours(self, x, y, only_masked=False):
+        """Neighbouring cells of (x, y), optionally only the hidden ones."""
+        result = []
+        for r, c in self.getNeighbors(x, y):
+            if self.isValid(r, c):
+                if not only_masked or self.is_masked(r, c):
+                    result.append((r, c))
+        return result
+
+    def is_game_done(self):
+        return self.won or self.lost
     
     '''
     function: printGameOverBoard

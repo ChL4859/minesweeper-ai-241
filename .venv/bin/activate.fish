@@ -33,7 +33,7 @@ end
 # Unset irrelevant variables.
 deactivate nondestructive
 
-set -gx VIRTUAL_ENV /home/chhlee28/projects/minesweeper-ai-241/.venv
+set -gx VIRTUAL_ENV '/mnt/c/Users/chloe/OneDrive - Amherst College/Apps/Desktop/minesweeper-ai-241/.venv'
 
 set -gx _OLD_VIRTUAL_PATH $PATH
 set -gx PATH "$VIRTUAL_ENV/"bin $PATH
