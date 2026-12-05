@@ -23,6 +23,36 @@ def solve(board, animate=False):
 
     return board.won
 
+def rand_choice_solve(board, animate=False):
+    """Play one full game. Returns True if the game was won."""
+    board.verbose = animate
+    board.move((random.randrange(board.n), random.randrange(board.n)))  # first click
+
+    while not board.is_game_done():
+        moves = [c for c in find_moves(board) if board.is_masked(*c)]
+        if not moves:                    # solver has nothing to offer
+            covered_cells = [
+                (r, c)
+                for r in range(board.n)
+                for c in range(board.n)
+                if board.grid[r][c] == 'covered'
+            ]
+            if not covered_cells:
+                break
+            rand_move = random.choice(covered_cells)
+            board.move(rand_move)
+            
+        else:
+            for cell in moves:
+                if board.is_game_done():
+                    break
+                if board.is_masked(*cell):   # a cascade may already have opened it
+                    board.move(cell)
+            if animate:
+                time.sleep(0.3)
+
+    return board.won
+
 def find_moves(field, animate=False):
     all_neighbours = set()
     all_having_neighbours = []
