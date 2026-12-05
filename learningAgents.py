@@ -39,15 +39,31 @@ class ReinforcementAgent():
             """
             if actionFn == None:
                 actionFn = lambda state: state.getLegalActions()
+
+            #Action Function: Returns Legal Actions of a State
             self.actionFn = actionFn
+
+            #Training Episode Counter
             self.episodesSoFar = 0
+
+            #Total Rewards Tracker for Training
             self.accumTrainRewards = 0.0
+
+            #Total Rewards Tracker for Testing
             self.accumTestRewards = 0.0
+
+            #Number of Training Episodes before Agent switch from Train to Eval
             self.numTraining = int(numTraining)
+
+            #Standard Q-Learn Parameters
+            #Epsilon = Explore Rate
+            #Alpha = Learning Rate
+            #Gamma = Discount Factor
             self.epsilon = float(epsilon)
             self.alpha = float(alpha)
             self.discount = float(gamma)
 
+    #Overriden by SubClasses Q-Value / Policy Update / Bellman Update / Etc.
     def update(self, state, action, nextState, reward):
         """
                 This class will call this function, which you write, after
@@ -55,6 +71,7 @@ class ReinforcementAgent():
         """
         util.raiseNotDefined()
 
+    #Calls Action Function Passed in Initialization Parameters
     def getLegalActions(self,state):
         """
           Get the actions available for a given
@@ -63,6 +80,12 @@ class ReinforcementAgent():
         """
         return self.actionFn(state)
 
+    #Called By Environment... 
+
+    #NEED TO LOOK AT THIS LATER
+    #NEED TO LOOK AT THIS LATER
+    #NEED TO LOOK AT THIS LATER
+    #NEED TO LOOK AT THIS LATER
     def observeTransition(self, state,action,nextState,deltaReward):
         """
             Called by environment to inform agent that a transition has
@@ -73,7 +96,12 @@ class ReinforcementAgent():
         """
         self.episodeRewards += deltaReward
         self.update(state,action,nextState,deltaReward)
+    #NEED TO LOOK AT THIS LATER
+    #NEED TO LOOK AT THIS LATER
+    #NEED TO LOOK AT THIS LATER
+    #NEED TO LOOK AT THIS LATER
 
+    #Start a training cycle for the Agent
     def startEpisode(self):
         """
           Called by environment when new episode is starting
@@ -83,6 +111,8 @@ class ReinforcementAgent():
         '''
         self.episodeRewards = 0.0
 
+    #Ends Training Cycle for the Agent
+    #Transitions Agent into Testing Mode Once Sufficient Training Cycles Have Occurred
     def stopEpisode(self):
         """
           Called by environment when episode is done
