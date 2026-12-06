@@ -6,10 +6,10 @@ def run_episode_qTab(env: mineEnvironment, agent: QLearningAgent):
     agent.startEpisode()
     while not env.isTerminal():
         state = env.getCurrentState()
-        action = agent.getAction()
+        action = agent.getAction(state)
         if action is None:
             break
-        reward, next_state = agent.doAction(action)
+        reward, next_state = env.doAction(action)
         agent.observeTransition(state, action, next_state, reward)
 
     agent.stopEpisode()
@@ -19,11 +19,24 @@ def run_test_qTab():
     env = mineEnvironment()
     agent = QLearningAgent(
         actionFn=env.getPossibleActions,
-        numTraining = 100
+        numTraining=10000
     )
 
-    if run_episode_qTab(env, agent):
+    # Run the training episodes first
+    for _ in range(agent.numTraining):
+        run_episode_qTab(env, agent)
+
+    # Run a test episode (epsilon is now 0 after numTraining)
+    won, reward = run_episode_qTab(env, agent)
+    print(f"Test reward: {reward}")
+    if won:
         print("AGENT WONNNN")
-    else: 
+    else:
         print("poop. didn't win")
 
+def main():
+    run_test_qTab()
+
+if __name__ == "__main__":
+    main()
+    
