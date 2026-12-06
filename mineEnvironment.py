@@ -15,7 +15,7 @@
 #!/usr/bin/python
 
 import util
-from externalrepo.board import Board
+from board import Board
 
 class mineEnvironment:
     
