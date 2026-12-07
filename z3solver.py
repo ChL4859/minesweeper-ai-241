@@ -4,24 +4,32 @@ from board import Board
 import random, time
 
 #may need to change with adding the q-learning!!
-def solve(board, animate=False):
+def solve(board, animate=False, fallback=None):
     """Play one full game. Returns True if the game was won."""
+    moves_made = 0
     board.verbose = animate
     board.move((random.randrange(board.n), random.randrange(board.n)))  # first click
+    moves_made += 1
 
     while not board.is_game_done():
         moves = [c for c in find_moves(board) if board.is_masked(*c)]
-        if not moves:                    # solver has nothing to offer
-            break
-        for cell in moves:
-            if board.is_game_done():
+        if moves:
+            for cell in moves:
+                if board.is_game_done():
+                    break
+                if board.is_masked(*cell):   # a cascade may already have opened it
+                    board.move(cell)
+                    moves_made += 1
+        else:
+            guess = fallback(board) if fallback else None
+            if guess is None:          # no fallback, or no legal cells left
                 break
-            if board.is_masked(*cell):   # a cascade may already have opened it
-                board.move(cell)
+            board.move(guess)
+            moves_made += 1
         if animate:
             time.sleep(0.3)
 
-    return board.won
+    return board.won, moves_made
 
 def rand_choice_solve(board, animate=False):
     """Play one full game. Returns True if the game was won."""
@@ -104,31 +112,4 @@ def find_moves(field, animate=False):
         s.pop()
     safe_fields = [all_neighbours[i] for i in safe_fields]
     
-    if safe_fields:
-        return safe_fields
-    if field.is_game_done():
-        return [] # all done!
-    # no logically 'safe' fields! 
-    # we're stuck! lets sample a lot of possible game states 
-    # and figure out a spot where theres least likely to be a mine!
-    num_samples = 0
-    all_vals = []
-    while len(all_vals) < 1000 and s.check() == z3.sat:
-        num_samples += 1
-        m = s.model()
-        nope = []
-        results = []
-        # Add condition that the input variables need to differ from the current ones
-        for i in range(num_candidates):
-            nope.append(m[unmask_candidates[i]] != unmask_candidates[i])
-            results.append(m[unmask_candidates[i]].as_long())
-        all_vals.append(results)
-
-        s.add(Or(nope))
-    if num_samples == 0:
-        return [] # no possible moves to be made
-    
-    mine_counts = [sum(row[col] for row in all_vals)
-                   for col in range(num_candidates)]
-    best = min(range(num_candidates), key=lambda c: mine_counts[c])
-    return [all_neighbours[best]]
+    return safe_fields
