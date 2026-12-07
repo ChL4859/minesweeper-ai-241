@@ -23,12 +23,13 @@ def run(n, num_mines, num_trials, animate, train_episodes=300):
         elapsed_time = finish_time-start_time
         win_rate = (wins/num_trials)*100
         avg_moves = total_moves/num_trials
-        print(f'Time taken: {elapsed_time:.2f}s')
-        print(f'Win percentage: {win_rate:.2f}% ({wins}/{num_trials})')
-        print(f"Avg moves: {avg_moves:.2f}")
-        if len(loss_revealed) > 0:
-            avg_loss_pct = sum(loss_revealed) / len(loss_revealed)
-            print(f"Avg % safe tiles revealed (losses): {avg_loss_pct:.2f}%")
+        
+    print(f'Time taken: {elapsed_time:.2f}s')
+    print(f'Win percentage: {win_rate:.2f}% ({wins}/{num_trials})')
+    print(f"Avg moves: {avg_moves:.2f}")
+    if len(loss_revealed) > 0:
+        avg_loss_pct = sum(loss_revealed) / len(loss_revealed)
+        print(f"Avg % safe tiles revealed (losses): {avg_loss_pct:.2f}%")
 
 
 
