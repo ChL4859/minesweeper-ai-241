@@ -12,7 +12,7 @@ def run(n, num_mines, num_trials, animate, train_episodes=300):
     start_time = time.time()
     for i in range(num_trials):
         board = Board(n, num_mines, verbose=animate)
-        won, moves = z3solver.solve(board, num_mines, animate, fallback=agent.get_action)
+        won, moves = z3solver.solve(board, animate, fallback=agent.get_action)
         if won:
             wins += 1
         total_moves += moves
@@ -39,6 +39,7 @@ def parse_args():
     parser.add_argument('num_mines', nargs='?', type=int, default=10)
     parser.add_argument('num_trials', nargs='?', type=int, default=100000)
     parser.add_argument('-a', '--animate', action='store_true')
+    parser.add_argument('train_episodes', nargs='?', type=int, default=300)
     return parser.parse_args()
 
 if __name__ == "__main__":

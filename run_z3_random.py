@@ -17,7 +17,7 @@ def run(n, num_mines, num_trials, animate, train_episodes=300):
     start_time = time.time()
     for i in range(num_trials):
         board = Board(n, num_mines, verbose=animate)
-        won, moves = z3solver.solve(board, num_mines, animate, fallback=random_fallback)
+        won, moves = z3solver.solve(board, animate, fallback=random_fallback)
         if won:
             wins += 1
         total_moves += moves
@@ -48,4 +48,4 @@ def parse_args():
 
 if __name__ == "__main__":
     args = parse_args()
-    run(args.n, args.num_mines, args.num_trials, args.animate, args.train_episodes)
+    run(args.n, args.num_mines, args.num_trials, args.animate)
