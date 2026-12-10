@@ -1,4 +1,5 @@
 import random, time
+import z3solver
 from board import Board
 
 class MinesweeperFeatureExtractor:
@@ -149,11 +150,31 @@ def count_revealed_safe_tiles(board):
                 count += 1
     return count
 
-def solve(board, agent, training=False):
+def play_safe_moves(board):
+    moves = 0
+    while not board.is_game_done():
+        safe = z3solver.find_moves(board)
+        moved = False
+        for cell in safe:
+            if board.is_game_done():
+                break
+            if board.is_masked(cell[0], cell[1]):
+                board.move(cell)
+                moves += 1
+                moved = True
+        if not moved:
+            break
+    return moves
+
+def solve(board, agent, training=False, reward_mode="cascade", animate=False, use_z3=False):
     """Plays one full game."""
     moves = 0
     board.move((board.n // 2, board.n // 2))
     moves += 1
+    if use_z3:
+        moves += play_safe_moves(board)
+    if animate:
+        time.sleep(0.5)
 
     while not board.is_game_done():
         action = agent.get_action(board)
@@ -162,14 +183,24 @@ def solve(board, agent, training=False):
 
         if training:
             pre_features = agent.extractor.get_features(board, action)
-            pre_revealed = count_revealed_safe_tiles(board)
+            if reward_mode == "cascade":
+                pre_revealed = count_revealed_safe_tiles(board)
 
         board.move(action)
         moves += 1
+        if use_z3 and not board.is_game_done():
+            moves += play_safe_moves(board)
+        if animate:
+            time.sleep(0.5)
 
         if training:
             if board.lost:
                 reward = -100
+            elif reward_mode == "survival":
+                reward = 1
+            elif reward_mode == "risk":
+                highest_adj = pre_features["highest_adj_num"] * 8
+                reward = 10 - 5 * highest_adj
             else:
                 new_revealed = count_revealed_safe_tiles(board) - pre_revealed
                 reward = 10 + new_revealed
@@ -179,19 +210,20 @@ def solve(board, agent, training=False):
     pct_revealed = (count_revealed_safe_tiles(board) / total_safe) * 100
     return board.won, moves, pct_revealed
 
-def train(n, num_mines, episodes=300):
+def train(n, num_mines, episodes=300, reward_mode="cascade", show_weights=False, use_z3=False):
     agent = MinesweeperApproximateQAgent(alpha=0.01, epsilon=0.4, gamma=0.9)
     start = time.time()
 
     for ep in range(episodes):
         agent.epsilon = 0.4 - 0.35 * (ep / episodes)
         board = Board(n, num_mines, verbose=False)
-        solve(board, agent, training=True)
+        solve(board, agent, training=True, reward_mode=reward_mode, use_z3=use_z3)
 
-    print(f"Training done ({episodes} episodes) in {time.time() - start:.2f}s")
-    print("Weights:")
-    for feat in sorted(agent.weights):
-        print(f"  {feat}: {round(agent.weights[feat], 4)}")
+    print(f"Training time taken: {time.time() - start:.2f}s")
+    if show_weights:
+        print("Weights:")
+        for feat in sorted(agent.weights):
+            print(f"  {feat}: {round(agent.weights[feat], 4)}")
 
     # Turn off learning and random exploration before testing
     agent.alpha = 0.0

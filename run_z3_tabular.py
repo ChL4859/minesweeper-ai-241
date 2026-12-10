@@ -1,6 +1,4 @@
-import sys, time
 import random
-import run_tabular
 import argparse, time
 import z3solver
 from mineEnvironment import mineEnvironment
@@ -8,7 +6,9 @@ from qlearningAgents import QLearningAgent
 from board import Board
 
 def run(n, num_mines, num_trials, animate, train_episodes=300):
+    train_start = time.time()
     agent = train_tabular_agent(n, num_mines, train_episodes)
+    print(f"Training time taken: {time.time() - train_start:.2f}s")
     fallback = make_tabular_fallback(agent)
     wins = 0
     total_moves = 0
@@ -19,21 +19,28 @@ def run(n, num_mines, num_trials, animate, train_episodes=300):
         won, moves = z3solver.solve(board, animate, fallback=fallback)
         if won:
             wins += 1
+        else:
+            safe_revealed = sum(isinstance(cell, int) for row in board.grid for cell in row)
+            loss_revealed.append(safe_revealed / (n * n - num_mines) * 100)
         total_moves += moves
         if not animate:
             print(f'\r{(i+1)*100//num_trials}% complete ({i+1}/{num_trials})', end='')
-            
-        finish_time = time.time()
-        elapsed_time = finish_time-start_time
-        win_rate = (wins/num_trials)*100
-        avg_moves = total_moves/num_trials
-        
+
+    if not animate:
+        print("\r\033[K", end="")
+
+    finish_time = time.time()
+    elapsed_time = finish_time-start_time
+    win_rate = (wins/num_trials)*100
+    avg_moves = total_moves/num_trials
+
     print(f'Time taken: {elapsed_time:.2f}s')
     print(f'Win percentage: {win_rate:.2f}% ({wins}/{num_trials})')
-    print(f"Avg moves: {avg_moves:.2f}")
-    if len(loss_revealed) > 0:
-        avg_loss_pct = sum(loss_revealed) / len(loss_revealed)
-        print(f"Avg % safe tiles revealed (losses): {avg_loss_pct:.2f}%")
+    print(f'Avg moves: {avg_moves:.2f}')
+    if loss_revealed:
+        print(f"Avg % safe tiles revealed (losses): {sum(loss_revealed) / len(loss_revealed):.2f}%")
+    else:
+        print("Avg % safe tiles revealed (losses): N/A (0 losses)")
 
 def play_safe_moves(env):
     """z3 plays every provably safe move until stuck or game over."""
@@ -49,7 +56,6 @@ def play_safe_moves(env):
                 board.move(cell)
                 count += 1
     return count
-
 
 def covered_count(state):
     grid, _ = state
@@ -98,7 +104,6 @@ def train_tabular_agent(n, num_mines, episodes):
     agent.epsilon = 0.0
     agent.alpha = 0.0
     return agent
-
 
 def make_tabular_fallback(agent):
     """Wrap the agent so z3solver.solve can call it with a board."""
