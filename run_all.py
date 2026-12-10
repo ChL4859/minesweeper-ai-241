@@ -22,7 +22,7 @@ def main():
         run_script("Z3 + Tabular Q", "run_z3_tabular.py", base + [str(episodes)])
 
         for reward in ["cascade", "survival", "risk"]:
-            run_script(f"Z3 + Approx Q ({reward})", "run_z3_approx.py", base + [str(episodes), "--reward", reward])
+            run_script(f"Z3 + Approx Q ({reward})", "run_z3_approx.py", base + [str(episodes), "-r", reward, "-w"])
 
 if __name__ == "__main__":
     main()
