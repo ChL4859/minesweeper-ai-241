@@ -162,9 +162,9 @@ def count_revealed_safe_tiles(board):
 def play_safe_moves(board):
     moves = 0
     while not board.is_game_done():
-        safe, mines = z3solver.find_moves(board)                       # <-- CHANGED (unpack tuple)
-        for r, c in mines:                                             # <-- ADDED
-            if board.grid[r][c] == 'covered':                          # <-- ADDED
+        safe, mines = z3solver.find_moves(board)                      
+        for r, c in mines:                                            
+            if board.grid[r][c] == 'covered':                          
                 board.flag(r, c)
 
         moved = False

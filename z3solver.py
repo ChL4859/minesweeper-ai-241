@@ -90,15 +90,15 @@ def find_moves(field, animate=False):
         s.push()
         s.add(unmask_candidates[i] == 1)  # can it be a mine?
         if s.check() == z3.unsat:         # it can never be a mine!
-            safe_fields.append(all_neighbours[i])                      # <-- CHANGED (append cell directly)
-            s.pop()                                                    # <-- ADDED
-            continue                                                   # <-- ADDED
+            safe_fields.append(all_neighbours[i])                     
+            s.pop()                                                    
+            continue                                                  
         s.pop()
 
-        s.push()                                                       # <-- ADDED
-        s.add(unmask_candidates[i] == 0)  # can it be safe?            # <-- ADDED
-        if s.check() == z3.unsat:         # it must be a mine!         # <-- ADDED
-            mine_fields.append(all_neighbours[i])                      # <-- ADDED
-        s.pop()                                                        # <-- ADDED
+        s.push()                                                       
+        s.add(unmask_candidates[i] == 0)  # can it be safe?           
+        if s.check() == z3.unsat:         # it must be a mine!        
+            mine_fields.append(all_neighbours[i])                      
+        s.pop()                                                        
 
     return safe_fields, mine_fields

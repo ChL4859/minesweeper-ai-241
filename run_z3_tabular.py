@@ -62,10 +62,6 @@ def play_safe_moves(env):
                 count += 1
     return count
 
-def covered_count(state):
-    grid, _ = state
-    return sum(cell == 'covered' for row in grid for cell in row)
-
 def play_episode(env, agent, training):
     env.reset()
     board = env.board

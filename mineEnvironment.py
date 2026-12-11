@@ -14,7 +14,6 @@
 
 #!/usr/bin/python
 
-import util
 from board import Board
 
 class mineEnvironment:
@@ -66,9 +65,6 @@ class mineEnvironment:
         elif self.board.lost:
             reward = -10.0
         else:
-            prev_covered = sum(cell == 'covered' for row in prev_grid for cell in row)
-            next_covered = sum(cell == 'covered' for row in next_grid for cell in row)
-            cells_uncovered = prev_covered - next_covered
             reward = 0.0
 
         return (reward, next_state)

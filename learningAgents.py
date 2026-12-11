@@ -81,11 +81,6 @@ class ReinforcementAgent():
         return self.actionFn(state)
 
     #Called By Environment... 
-
-    #NEED TO LOOK AT THIS LATER
-    #NEED TO LOOK AT THIS LATER
-    #NEED TO LOOK AT THIS LATER
-    #NEED TO LOOK AT THIS LATER
     def observeTransition(self, state,action,nextState,deltaReward):
         """
             Called by environment to inform agent that a transition has
@@ -96,10 +91,6 @@ class ReinforcementAgent():
         """
         self.episodeRewards += deltaReward
         self.update(state,action,nextState,deltaReward)
-    #NEED TO LOOK AT THIS LATER
-    #NEED TO LOOK AT THIS LATER
-    #NEED TO LOOK AT THIS LATER
-    #NEED TO LOOK AT THIS LATER
 
     #Start a training cycle for the Agent
     def startEpisode(self):
