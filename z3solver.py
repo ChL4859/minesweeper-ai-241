@@ -8,7 +8,7 @@ def solve(board, animate=False, fallback=None):
     """Play one full game. Returns True if the game was won."""
     moves_made = 0
     board.verbose = animate
-    board.move((random.randrange(board.n), random.randrange(board.n)))  # first click
+    board.move((random.randrange(board.n), random.randrange(board.n)))
     moves_made += 1
 
     while not board.is_game_done():
@@ -22,12 +22,12 @@ def solve(board, animate=False, fallback=None):
             for cell in moves:
                 if board.is_game_done():
                     break
-                if board.grid[cell[0]][cell[1]] == 'covered':   # a cascade may already have opened it
+                if board.grid[cell[0]][cell[1]] == 'covered':
                     board.move(cell)
                     moves_made += 1
         else:
             guess = fallback(board) if fallback else None
-            if guess is None:          # no fallback, or no legal cells left
+            if guess is None:
                 break
             board.move(guess)
             moves_made += 1
@@ -62,23 +62,20 @@ def find_moves(field, animate=False):
     if not all_neighbours:                                            
         return [], []
     
-    # convert to strongly ordered lists
     all_neighbours = list(all_neighbours)
     neighbour_to_index = {cell: i for i, cell in enumerate(all_neighbours)}
     
     s = Solver()
-    # construct candidates from open neighbours
     num_candidates = len(all_neighbours)
     unmask_candidates = IntVector('v', num_candidates)
     for i in range(num_candidates): # constrain to boolean values
         s.add(Or(unmask_candidates[i] == 0, unmask_candidates[i] == 1))
 
-    # iterate through all fields having neighbours 
-    # and add their respective values as conditions to the solver
+    # iterate through all fields w neighbors, add their values as conditions
     for pos in all_having_neighbours:
         x, y = pos
         total = sum(unmask_candidates[neighbour_to_index[n]] for n in pos_to_neighbour[pos])
-        # all neighbouring mines added up must equal the field's value
+        # sum of neighboring mines has to be the field's value
         s.add(total == field.get_value(x, y) - pos_to_flagged[pos]) 
 
     assert s.check() == z3.sat # if its not sat our minesweeper field is broken
@@ -88,16 +85,16 @@ def find_moves(field, animate=False):
     mine_fields = []
     for i in range(num_candidates):
         s.push()
-        s.add(unmask_candidates[i] == 1)  # can it be a mine?
-        if s.check() == z3.unsat:         # it can never be a mine!
+        s.add(unmask_candidates[i] == 1)
+        if s.check() == z3.unsat:
             safe_fields.append(all_neighbours[i])                     
             s.pop()                                                    
             continue                                                  
         s.pop()
 
         s.push()                                                       
-        s.add(unmask_candidates[i] == 0)  # can it be safe?           
-        if s.check() == z3.unsat:         # it must be a mine!        
+        s.add(unmask_candidates[i] == 0)         
+        if s.check() == z3.unsat:        
             mine_fields.append(all_neighbours[i])                      
         s.pop()                                                        
 

@@ -43,7 +43,7 @@ def run(n, num_mines, num_trials, animate, train_episodes=300):
         print("Avg % safe tiles revealed (losses): N/A (0 losses)")
 
 def play_safe_moves(env):
-    """z3 plays every provably safe move until stuck or game over."""
+    #z3 plays every provably safe move until stuck or game over."""
     board, count = env.board, 0
     while not board.is_game_done():
         safe_moves, mine_moves = z3solver.find_moves(board)            
@@ -81,7 +81,7 @@ def play_episode(env, agent, training):
         moves += 1
 
         if not board.is_game_done():
-            moves += play_safe_moves(env)      # z3 continues on the same board
+            moves += play_safe_moves(env)
             
         if board.won:
             reward = 10.0
@@ -112,7 +112,6 @@ def train_tabular_agent(n, num_mines, episodes):
     return agent
 
 def make_tabular_fallback(agent):
-    """Wrap the agent so z3solver.solve can call it with a board."""
     def fallback(board):
         state = (tuple(tuple(row) for row in board.grid), board.is_game_done())
         return agent.getAction(state)
