@@ -39,6 +39,7 @@ class QLearningAgent(ReinforcementAgent):
 
         "*** YOUR CODE HERE ***"
         self.qValues = util.Counter()
+        self.visitCounts = util.Counter()
 
     def getQValue(self, state, action):
         """
@@ -118,10 +119,13 @@ class QLearningAgent(ReinforcementAgent):
         """
         "*** YOUR CODE HERE ***"
 
+        if self.alpha == 0.0:
+            return
+        self.visitCounts[(state, action)] += 1
+        alpha = 1.0 / (self.visitCounts[(state, action)] ** 0.7)
         estimate = reward + self.discount * self.getValue(nextState)
-        
         prevQ = self.getQValue(state, action)
-        self.qValues[(state, action)] = (1.0 - self.alpha) * prevQ + self.alpha * estimate
+        self.qValues[(state, action)] = (1.0 - alpha) * prevQ + alpha * estimate
 
 
     def getPolicy(self, state):

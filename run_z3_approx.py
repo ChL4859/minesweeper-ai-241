@@ -15,7 +15,7 @@ def run(n, num_mines, num_trials, animate, train_episodes=300, reward_mode="casc
         if won:
             wins += 1
         else:
-            safe_revealed = sum(isinstance(cell, int) for row in board.grid for cell in row)
+            safe_revealed = sum(cell not in ('covered', 'flagged', 'lost') for row in board.grid for cell in row)
             loss_revealed.append(safe_revealed / (n * n - num_mines) * 100)
         total_moves += moves
         if not animate:

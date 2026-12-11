@@ -20,7 +20,7 @@ def run(n, num_mines, num_trials, animate, train_episodes=300):
         if won:
             wins += 1
         else:
-            safe_revealed = sum(isinstance(cell, int) for row in board.grid for cell in row)
+            safe_revealed = sum(cell not in ('covered', 'flagged', 'lost') for row in board.grid for cell in row)
             loss_revealed.append(safe_revealed / (n * n - num_mines) * 100)
         total_moves += moves
         if not animate:
@@ -76,15 +76,19 @@ def play_episode(env, agent, training):
         if action is None:
             break
 
-        reward, s1 = env.doAction(action)
+        env.doAction(action)
         moves += 1
 
         if not board.is_game_done():
             moves += play_safe_moves(env)      # z3 continues on the same board
-            s2 = env.getCurrentState()
-            reward += (covered_count(s1) - covered_count(s2)) * (10 / (env.n * env.n))
-            if board.won:
-                reward += 10.0
+            
+        if board.won:
+            reward = 10.0
+        elif board.lost:
+            reward = -10.0
+        else:
+            reward = 0.0
+
         next_state = env.getCurrentState()
 
         if training:
@@ -98,8 +102,9 @@ def train_tabular_agent(n, num_mines, episodes):
     env = mineEnvironment(n, num_mines)
     agent = QLearningAgent(actionFn=env.getPossibleActions,
                            numTraining=episodes,
-                           epsilon=0.3, alpha=0.2, gamma=0.9)
-    for _ in range(episodes):
+                           epsilon=1.0, alpha=0.2, gamma=0.9)
+    for ep in range(episodes):
+        agent.epsilon = max(0.05, 1.0 - 0.95 * (ep / episodes))
         play_episode(env, agent, training=True)
     agent.epsilon = 0.0
     agent.alpha = 0.0

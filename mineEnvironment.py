@@ -69,7 +69,7 @@ class mineEnvironment:
             prev_covered = sum(cell == 'covered' for row in prev_grid for cell in row)
             next_covered = sum(cell == 'covered' for row in next_grid for cell in row)
             cells_uncovered = prev_covered - next_covered
-            reward = cells_uncovered * (10 / (self.n * self.n))
+            reward = 0.0
 
         return (reward, next_state)
 
