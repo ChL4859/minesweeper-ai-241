@@ -29,16 +29,22 @@ class MinesweeperFeatureExtractor:
                 covered_neighbors += 1
             elif isinstance(val, int):
                 revealed_nums += 1
-                if val > highest_adj:
-                    highest_adj = val
 
                 clue_covered = 0
+                clue_flagged = 0                                      
                 for nnr, nnc in board.getNeighbors(nr, nc):
-                    if board.isValid(nnr, nnc) and board.grid[nnr][nnc] == 'covered':
-                        clue_covered += 1
+                    if board.isValid(nnr, nnc):                        
+                        if board.grid[nnr][nnc] == 'covered':         
+                            clue_covered += 1
+                        elif board.grid[nnr][nnc] == 'flagged':        
+                            clue_flagged += 1                         
+
+                eff_val = max(0, val - clue_flagged)                   
+                if eff_val > highest_adj:                              
+                    highest_adj = eff_val                              
 
                 if clue_covered > 0:
-                    adj_ratios.append(val / clue_covered)
+                    adj_ratios.append(eff_val / clue_covered)
 
         if len(adj_ratios) > 0:
             feats["max_adj_mine_ratio"] = max(adj_ratios)
@@ -59,11 +65,14 @@ class MinesweeperFeatureExtractor:
             feats["is_unconstrained"] = 0.0
 
         total_covered = 0
+        total_flagged = 0
         for row in board.grid:
             total_covered += row.count('covered')
+            total_flagged += row.count('flagged')
 
+        remaining_mines = max(0, board.num_mines - total_flagged)
         if total_covered > 0:
-            feats["global_mine_density"] = board.num_mines / total_covered
+            feats["global_mine_density"] = remaining_mines / total_covered
         else:
             feats["global_mine_density"] = 0.0
 
@@ -146,19 +155,23 @@ def count_revealed_safe_tiles(board):
     for r in range(board.n):
         for c in range(board.n):
             val = board.grid[r][c]
-            if val != 'covered' and val != 'lost':
+            if val not in ('covered', 'flagged', 'lost'):
                 count += 1
     return count
 
 def play_safe_moves(board):
     moves = 0
     while not board.is_game_done():
-        safe = z3solver.find_moves(board)
+        safe, mines = z3solver.find_moves(board)                       # <-- CHANGED (unpack tuple)
+        for r, c in mines:                                             # <-- ADDED
+            if board.grid[r][c] == 'covered':                          # <-- ADDED
+                board.flag(r, c)
+
         moved = False
         for cell in safe:
             if board.is_game_done():
                 break
-            if board.is_masked(cell[0], cell[1]):
+            if board.grid[cell[0]][cell[1]] == 'covered':
                 board.move(cell)
                 moves += 1
                 moved = True

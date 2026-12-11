@@ -46,13 +46,18 @@ def play_safe_moves(env):
     """z3 plays every provably safe move until stuck or game over."""
     board, count = env.board, 0
     while not board.is_game_done():
-        safe = [c for c in z3solver.find_moves(board) if board.is_masked(*c)]
+        safe_moves, mine_moves = z3solver.find_moves(board)            
+        for r, c in mine_moves:                                       
+            if board.grid[r][c] == 'covered':                         
+                board.flag(r, c)                                       
+
+        safe = [c for c in safe_moves if board.grid[c[0]][c[1]] == 'covered']  
         if not safe:
             break
         for cell in safe:
             if board.is_game_done():
                 break
-            if board.is_masked(*cell):
+            if board.grid[cell[0]][cell[1]] == 'covered':
                 board.move(cell)
                 count += 1
     return count

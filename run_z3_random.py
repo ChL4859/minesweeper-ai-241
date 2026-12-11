@@ -4,7 +4,7 @@ from board import Board
 
 def random_fallback(board):
     covered = [(r, c) for r in range(board.n) for c in range(board.n)
-               if board.is_masked(r, c)]
+               if board.grid[r][c] == 'covered']
     return random.choice(covered) if covered else None
 
 def run(n, num_mines, num_trials, animate):
